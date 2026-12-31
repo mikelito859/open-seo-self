@@ -379,15 +379,16 @@ export function dataforseoPost<
  * gates its multi-MB body reads behind a parse lock in the audit worker, and
  * passes its own `signal` so the timeout can be cleared once headers arrive.
  */
-export function dataforseoPostResponse(
+export async function dataforseoPostResponse(
   path: string,
   tasks: unknown[],
   options: DataforseoRequestOptions & { signal?: AbortSignal } = {},
 ): Promise<Response> {
   const doFetch = createAuthenticatedFetch(options);
+  const baseUrl = options.baseUrl ?? (await resolveApiBase());
   // Lighthouse returns an unread body to the memory-limited parser.
   return timeSearch("provider", "lighthouse.headers", () =>
-    doFetch(`${await resolveApiBase()}${path}`, {
+    doFetch(`${baseUrl}${path}`, {
       method: "POST",
       headers: {
         Accept: "application/json",
