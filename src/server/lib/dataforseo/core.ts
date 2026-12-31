@@ -1,4 +1,5 @@
 import { timeSearch } from "@/server/lib/searchTiming";
+import { getOptionalEnvValue } from "@/server/lib/runtime-env";
 import { withReportedCharge } from "@/server/billing/searchCharges";
 import { gatewayRefusal } from "@every-app/sdk/server";
 import { AppError } from "@/server/lib/errors";
@@ -24,9 +25,14 @@ import {
 
 // Self-provider override: point OpenSEO at an internal DataForSEO-compatible
 // gateway (see DATAFORSEO_BASE_URL in deploy/standalone/.env.example).
-const API_BASE =
-  (typeof process !== "undefined" ? process.env?.DATAFORSEO_BASE_URL : undefined) ??
-  "https://api.dataforseo.com";
+// Resolved per request through the runtime env (process.env misses the
+// Workers binding under celld, which is where standalone deployments run).
+const DEFAULT_API_BASE = "https://api.dataforseo.com";
+
+async function resolveApiBase(): Promise<string> {
+  const configured = await getOptionalEnvValue("DATAFORSEO_BASE_URL");
+  return configured?.trim() ? configured.replace(/\/+$/, "") : DEFAULT_API_BASE;
+}
 const MAX_DATAFORSEO_ERROR_PAYLOAD_LENGTH = 1600;
 // Safety ceiling on any live call (Lighthouse is the slowest, ~tens of seconds).
 const DATAFORSEO_REQUEST_TIMEOUT_MS = 60_000;
@@ -306,7 +312,7 @@ async function requestDataforseo<TTask extends DataforseoTaskLike>(
   const operation = dataforseoOperation(path);
   return timeSearch("provider", operation, async () => {
     const doFetch = createAuthenticatedFetch(options);
-    const url = `${options.baseUrl ?? API_BASE}${path}`;
+    const url = `${options.baseUrl ?? (await resolveApiBase())}${path}`;
     const signal =
       options.signal ?? AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS);
     const init = {
@@ -381,7 +387,7 @@ export function dataforseoPostResponse(
   const doFetch = createAuthenticatedFetch(options);
   // Lighthouse returns an unread body to the memory-limited parser.
   return timeSearch("provider", "lighthouse.headers", () =>
-    doFetch(`${API_BASE}${path}`, {
+    doFetch(`${await resolveApiBase()}${path}`, {
       method: "POST",
       headers: {
         Accept: "application/json",
