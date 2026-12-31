@@ -22,7 +22,11 @@ import {
   type DataforseoTaskLike,
 } from "@/server/lib/dataforseo/envelope";
 
-const API_BASE = "https://api.dataforseo.com";
+// Self-provider override: point OpenSEO at an internal DataForSEO-compatible
+// gateway (see DATAFORSEO_BASE_URL in deploy/standalone/.env.example).
+const API_BASE =
+  (typeof process !== "undefined" ? process.env?.DATAFORSEO_BASE_URL : undefined) ??
+  "https://api.dataforseo.com";
 const MAX_DATAFORSEO_ERROR_PAYLOAD_LENGTH = 1600;
 // Safety ceiling on any live call (Lighthouse is the slowest, ~tens of seconds).
 const DATAFORSEO_REQUEST_TIMEOUT_MS = 60_000;
