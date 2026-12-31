@@ -1,10 +1,9 @@
 name: openseo-standalone
 x-app: &app
-  # The published image. To build it from this checkout instead, add
-  # compose.build.yaml (see docs/SELF_HOSTING_DOCKER.md). This file
-  # reads nothing else from the checkout, so it can be pasted into Coolify,
-  # Portainer or Dokploy on its own.
-  image: ${OPENSEO_IMAGE:-ghcr.io/every-app/open-seo-standalone:latest}
+  # Self fork: build from this checkout (patched DataForSEO base URL).
+  build:
+    context: ../..
+    dockerfile: deploy/standalone/Dockerfile
 x-storage: &storage
   CELLD_BUCKET: openseo
   S3_ENDPOINT: http://storage:9000
