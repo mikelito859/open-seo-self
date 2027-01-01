@@ -51,6 +51,10 @@ export const Route = createRootRoute({
         charSet: "utf-8",
       },
       {
+        name: "generator",
+        content: "OpenSEO self-hosted",
+      },
+      {
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
